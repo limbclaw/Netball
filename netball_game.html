@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netball Positions: Learn & Play</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2158;
+    --sky: #a8d8ea;
+    --orange: #e8621a;
+    --cream: #f5f0e8;
+    --olive: #4a5240;
+    --white: #ffffff;
+    --success: #2d8a5e;
+    --error: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; }
+
+  /* ====== HEADER ====== */
+  header {
+    padding: 2rem 2rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(168, 216, 234, 0.2);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--sky);
+  }
+  .logo span { color: var(--orange); }
+
+  .score-bar {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+  .score-item .label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .score-item .value {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    color: var(--sky);
+    line-height: 1;
+  }
+  .score-item .value.orange { color: var(--orange); }
+
+  /* ====== SCREENS ====== */
+  .screen { display: none; padding: 2rem; }
+  .screen.active { display: block; }
+
+  /* ====== HOME SCREEN ====== */
+  .home-hero {
+    text-align: center;
+    padding: 3rem 1rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .big-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3.5rem, 10vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .big-title .line2 { color: var(--orange); }
+  .big-title .line3 { color: var(--sky); font-size: 0.55em; letter-spacing: 8px; }
+
+  .subtitle {
+    font-size: 1.1rem;
+    opacity: 0.7;
+    margin-bottom: 3rem;
+    line-height: 1.7;
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .mode-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    max-width: 700px;
+    margin: 0 auto 2rem;
+  }
+
+  .mode-card {
+    background: rgba(168, 216, 234, 0.07);
+    border: 1px solid rgba(168, 216, 234, 0.2);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+  }
+  .mode-card:hover {
+    background: rgba(168, 216, 234, 0.15);
+    border-color: var(--sky);
+    transform: translateY(-4px);
+  }
+  .mode-card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+  .mode-card h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    color: var(--sky);
+    margin-bottom: 0.4rem;
+  }
+  .mode-card p { font-size: 0.82rem; opacity: 0.6; line-height: 1.5; }
+
+  /* ====== LEARN SCREEN ====== */
+  .learn-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .position-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pos-btn {
+    background: rgba(168, 216, 234, 0.07);
+    border: 1px solid rgba(168, 216, 234, 0.15);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: all 0.2s;
+    color: var(--cream);
+    text-align: left;
+  }
+  .pos-btn:hover, .pos-btn.active {
+    background: rgba(232, 98, 26, 0.2);
+    border-color: var(--orange);
+  }
+  .pos-btn .abbr {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    color: var(--orange);
+    width: 36px;
+    text-align: center;
+  }
+  .pos-btn .name { font-size: 0.85rem; font-weight: 500; }
+
+  .position-detail {
+    background: rgba(168, 216, 234, 0.05);
+    border: 1px solid rgba(168, 216, 234, 0.15);
+    border-radius: 16px;
+    padding: 2rem;
+    min-height: 400px;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(168, 216, 234, 0.15);
+  }
+
+  .detail-abbr {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 5rem;
+    color: var(--orange);
+    line-height: 1;
+    min-width: 80px;
+  }
+
+  .detail-title { flex: 1; }
+  .detail-title h2 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--sky);
+    margin-bottom: 0.3rem;
+  }
+  .detail-title .tagline {
+    font-size: 0.85rem;
+    opacity: 0.6;
+    font-style: italic;
+  }
+
+  .detail-court {
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  /* Mini court SVG container */
+  .mini-court svg { width: 100%; height: auto; }
+
+  .detail-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+  .detail-section h4 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--sky);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .detail-section ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .detail-section ul li {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    border-left: 2px solid var(--orange);
+    opacity: 0;
+    transform: translateX(-8px);
+    animation: fadeSlide 0.4s forwards;
+  }
+  .detail-section ul li:nth-child(1) { animation-delay: 0.05s; }
+  .detail-section ul li:nth-child(2) { animation-delay: 0.1s; }
+  .detail-section ul li:nth-child(3) { animation-delay: 0.15s; }
+  .detail-section ul li:nth-child(4) { animation-delay: 0.2s; }
+  .detail-section ul li:nth-child(5) { animation-delay: 0.25s; }
+
+  @keyframes fadeSlide {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .zone-badge {
+    display: inline-block;
+    background: var(--sky);
+    color: var(--navy);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ====== QUIZ SCREEN ====== */
+  .quiz-container { max-width: 680px; margin: 0 auto; }
+
+  .quiz-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 2rem;
+  }
+  .prog-dot {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: rgba(168, 216, 234, 0.2);
+    transition: background 0.3s;
+  }
+  .prog-dot.done { background: var(--orange); }
+  .prog-dot.current { background: var(--sky); }
+
+  .quiz-type-label {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--sky);
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+  }
+
+  .quiz-question {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 2px;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+    min-height: 80px;
+  }
+
+  /* Court drag visual */
+  .quiz-court-container {
+    background: rgba(168, 216, 234, 0.05);
+    border: 1px solid rgba(168, 216, 234, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .option-btn {
+    background: rgba(168, 216, 234, 0.07);
+    border: 2px solid rgba(168, 216, 234, 0.2);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(168, 216, 234, 0.15);
+    border-color: var(--sky);
+  }
+  .option-btn.correct {
+    background: rgba(45, 138, 94, 0.25);
+    border-color: var(--success);
+  }
+  .option-btn.wrong {
+    background: rgba(192, 57, 43, 0.2);
+    border-color: var(--error);
+  }
+  .option-btn .opt-letter {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    color: var(--orange);
+    min-width: 22px;
+  }
+
+  .feedback-box {
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-box.correct {
+    background: rgba(45, 138, 94, 0.2);
+    border: 1px solid var(--success);
+    display: block;
+  }
+  .feedback-box.wrong {
+    background: rgba(192, 57, 43, 0.15);
+    border: 1px solid var(--error);
+    display: block;
+  }
+
+  /* ====== MATCH IT GAME ====== */
+  .match-container { max-width: 680px; margin: 0 auto; }
+  .match-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--sky);
+    margin-bottom: 0.5rem;
+  }
+  .match-subtitle { font-size: 0.85rem; opacity: 0.6; margin-bottom: 2rem; }
+
+  .match-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .match-col h4 {
+    font-family: 'Bebas Neue', cursive;
+    letter-spacing: 2px;
+    color: var(--sky);
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+    opacity: 0.7;
+  }
+
+  .match-item {
+    background: rgba(168, 216, 234, 0.07);
+    border: 2px solid rgba(168, 216, 234, 0.2);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .match-item:hover:not(.matched):not(.selected) {
+    border-color: var(--sky);
+    background: rgba(168, 216, 234, 0.12);
+  }
+  .match-item.selected {
+    border-color: var(--orange);
+    background: rgba(232, 98, 26, 0.15);
+  }
+  .match-item.matched {
+    border-color: var(--success);
+    background: rgba(45, 138, 94, 0.2);
+    opacity: 0.7;
+    cursor: default;
+  }
+  .match-item.wrong-flash {
+    border-color: var(--error);
+    background: rgba(192, 57, 43, 0.2);
+    animation: shake 0.3s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ====== RESULTS SCREEN ====== */
+  .results-center { text-align: center; max-width: 500px; margin: 0 auto; padding: 3rem 1rem; }
+  .result-icon { font-size: 5rem; margin-bottom: 1rem; display: block; animation: bounce 0.6s ease; }
+  @keyframes bounce {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .result-score {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 5rem;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .result-label {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 1rem;
+  }
+  .result-msg {
+    font-size: 1.1rem;
+    opacity: 0.8;
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  /* ====== BUTTONS ====== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.8rem;
+    border-radius: 30px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    letter-spacing: 1px;
+  }
+  .btn-primary {
+    background: var(--orange);
+    color: white;
+  }
+  .btn-primary:hover { background: #d4551a; transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent;
+    color: var(--sky);
+    border: 2px solid rgba(168, 216, 234, 0.3);
+  }
+  .btn-outline:hover {
+    border-color: var(--sky);
+    background: rgba(168, 216, 234, 0.08);
+  }
+  .btn-group { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+  .btn-back {
+    background: none; border: none; color: var(--sky); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; opacity: 0.7;
+    display: flex; align-items: center; gap: 0.4rem; margin-bottom: 1.5rem;
+    padding: 0;
+  }
+  .btn-back:hover { opacity: 1; }
+
+  /* Decorative court lines background */
+  .court-bg {
+    position: fixed;
+    top: 50%;
+    right: -120px;
+    transform: translateY(-50%);
+    opacity: 0.04;
+    width: 400px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 640px) {
+    .learn-layout { grid-template-columns: 1fr; }
+    .position-list { flex-direction: row; flex-wrap: wrap; }
+    .detail-body { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }
+    .match-columns { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorative court outline -->
+<svg class="court-bg" viewBox="0 0 200 300" fill="none" stroke="white" stroke-width="3">
+  <rect x="10" y="10" width="180" height="280" rx="2"/>
+  <line x1="10" y1="150" x2="190" y2="150"/>
+  <circle cx="100" cy="150" r="25"/>
+  <path d="M10,80 Q60,80 100,60 Q140,80 190,80" fill="none"/>
+  <path d="M10,220 Q60,220 100,240 Q140,220 190,220" fill="none"/>
+  <ellipse cx="100" cy="30" rx="50" ry="30"/>
+  <ellipse cx="100" cy="270" rx="50" ry="30"/>
+</svg>
+
+<div class="container">
+  <header>
+    <div class="logo">NET<span>BALL</span> IQ</div>
+    <div class="score-bar" id="scoreBar" style="display:none">
+      <div class="score-item">
+        <span class="label">Score</span>
+        <span class="value orange" id="scoreVal">0</span>
+      </div>
+      <div class="score-item">
+        <span class="label">Streak</span>
+        <span class="value" id="streakVal">0🔥</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <div id="homeScreen" class="screen active">
+    <div class="home-hero">
+      <div class="big-title">
+        <div>KNOW</div>
+        <div class="line2">YOUR</div>
+        <div class="line3">POSITIONS</div>
+      </div>
+      <p class="subtitle">Master all 7 netball positions — where they play, what they do, and why they matter. Learn, then test yourself.</p>
+      <div class="mode-cards">
+        <div class="mode-card" onclick="showLearn()">
+          <span class="icon">📖</span>
+          <h3>Learn</h3>
+          <p>Explore each position in depth with zones & responsibilities</p>
+        </div>
+        <div class="mode-card" onclick="startQuiz()">
+          <span class="icon">⚡</span>
+          <h3>Quick Quiz</h3>
+          <p>10 questions testing your knowledge of all positions</p>
+        </div>
+        <div class="mode-card" onclick="startMatch()">
+          <span class="icon">🔗</span>
+          <h3>Match It</h3>
+          <p>Drag & match positions to their descriptions</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEARN -->
+  <div id="learnScreen" class="screen">
+    <button class="btn-back" onclick="goHome()">← Back</button>
+    <div class="learn-layout">
+      <div class="position-list" id="positionList"></div>
+      <div class="position-detail" id="positionDetail">
+        <div style="text-align:center; opacity:0.4; padding-top:4rem;">
+          <div style="font-size:3rem; margin-bottom:1rem;">👆</div>
+          <p>Select a position to learn about it</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizScreen" class="screen">
+    <button class="btn-back" onclick="goHome()">← Back</button>
+    <div class="quiz-container">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div class="quiz-type-label" id="quizTypeLabel"></div>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-court-container" id="courtDisplay" style="display:none"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div style="text-align:right">
+        <button class="btn btn-primary" id="nextBtn" style="display:none" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH IT -->
+  <div id="matchScreen" class="screen">
+    <button class="btn-back" onclick="goHome()">← Back</button>
+    <div class="match-container">
+      <h2 class="match-title">Match It Up</h2>
+      <p class="match-subtitle">Select a position on the left, then its matching description on the right.</p>
+      <div id="matchStatus" style="margin-bottom:1rem; font-size:0.85rem; color:var(--sky); opacity:0.8;"></div>
+      <div class="match-columns">
+        <div>
+          <h4>POSITIONS</h4>
+          <div id="matchLeft"></div>
+        </div>
+        <div>
+          <h4>DESCRIPTIONS</h4>
+          <div id="matchRight"></div>
+        </div>
+      </div>
+      <div style="margin-top:1.5rem; text-align:center">
+        <button class="btn btn-outline" onclick="resetMatch()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsScreen" class="screen">
+    <div class="results-center">
+      <span class="result-icon" id="resultIcon"></span>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-label">Final Score</div>
+      <p class="result-msg" id="resultMsg"></p>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="startQuiz()">Try Again</button>
+        <button class="btn btn-outline" onclick="showLearn()">Study More</button>
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== DATA ======
+const positions = [
+  {
+    abbr: "GS",
+    name: "Goal Shooter",
+    tagline: "The finisher. Lives to score.",
+    color: "#e8621a",
+    zones: ["Attacking third", "Goal circle"],
+    responsibilities: [
+      "Score goals from inside the circle",
+      "Hold space and create shooting opportunities",
+      "Work with GA to build attacking plays",
+      "Strong positioning & body awareness"
+    ],
+    keySkills: ["Shooting accuracy", "Spatial awareness", "Physical strength", "Hold & release"],
+    matchDesc: "Scores goals, restricted to the attacking third & circle"
+  },
+  {
+    abbr: "GA",
+    name: "Goal Attack",
+    tagline: "Link & striker — creative force.",
+    color: "#e89a1a",
+    zones: ["Centre third", "Attacking third", "Goal circle"],
+    responsibilities: [
+      "Feed ball into the circle for GS",
+      "Score goals when in the circle",
+      "Transition play from centre to attack",
+      "Strong passing under pressure"
+    ],
+    keySkills: ["Feeding & passing", "Shooting", "Agility", "Court vision"],
+    matchDesc: "Feeds the circle and can also shoot; links midfield to attack"
+  },
+  {
+    abbr: "WA",
+    name: "Wing Attack",
+    tagline: "The engine of the offence.",
+    color: "#a8c81a",
+    zones: ["Centre third", "Attacking third (no circle)"],
+    responsibilities: [
+      "Deliver ball to attacking players",
+      "Lead and drive into space",
+      "Win centre pass receives",
+      "Link defence to attack"
+    ],
+    keySkills: ["Passing accuracy", "Court vision", "Speed", "Decision making"],
+    matchDesc: "Drives into the attacking third to deliver ball; cannot enter the goal circle"
+  },
+  {
+    abbr: "C",
+    name: "Centre",
+    tagline: "The heartbeat of the team.",
+    color: "#1ac8a8",
+    zones: ["Everywhere except both circles"],
+    responsibilities: [
+      "Win & distribute centre passes",
+      "Cover the most ground on court",
+      "Transition between attack & defence",
+      "Read and control game tempo"
+    ],
+    keySkills: ["Fitness & endurance", "Leadership", "Vision", "Versatility"],
+    matchDesc: "Covers the whole court (not circles); starts every centre pass"
+  },
+  {
+    abbr: "WD",
+    name: "Wing Defence",
+    tagline: "Shadow & disrupt the WA.",
+    color: "#1a72c8",
+    zones: ["Centre third", "Defensive third (no circle)"],
+    responsibilities: [
+      "Pressure and intercept WA",
+      "Win ball in the centre third",
+      "Channel play away from danger zones",
+      "Support GD with defensive drives"
+    ],
+    keySkills: ["Footwork", "Anticipation", "Pressure defence", "Stamina"],
+    matchDesc: "Defends the Wing Attack; works in centre and defensive thirds"
+  },
+  {
+    abbr: "GD",
+    name: "Goal Defence",
+    tagline: "Deny and disrupt the GA.",
+    color: "#3a1ac8",
+    zones: ["Centre third", "Defensive third", "Defensive circle"],
+    responsibilities: [
+      "Mark and shadow the GA tightly",
+      "Intercept and win ball in the circle",
+      "Assist GK in protecting the goal",
+      "Lead counterattacks after turnovers"
+    ],
+    keySkills: ["Defending skills", "Jumping & timing", "Reading play", "Communication"],
+    matchDesc: "Marks the Goal Attack; can enter the defensive circle"
+  },
+  {
+    abbr: "GK",
+    name: "Goal Keeper",
+    tagline: "The last line of defence.",
+    color: "#8b1ac8",
+    zones: ["Defensive third", "Defensive circle"],
+    responsibilities: [
+      "Defend and block the GS",
+      "Protect the goal at all costs",
+      "Intercept or deflect shots",
+      "Dominate the goal circle"
+    ],
+    keySkills: ["Shot blocking", "Rebounding", "Physical presence", "Composure"],
+    matchDesc: "Guards the goal; confined to the defensive third and circle"
+  }
+];
+
+// ====== STATE ======
+let score = 0, streak = 0, quizIndex = 0, quizQuestions = [], selectedMatch = null;
+
+// ====== NAVIGATION ======
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome() {
+  document.getElementById('scoreBar').style.display = 'none';
+  showScreen('homeScreen');
+}
+
+// ====== LEARN ======
+function showLearn() {
+  showScreen('learnScreen');
+  buildPositionList();
+}
+
+function buildPositionList() {
+  const list = document.getElementById('positionList');
+  list.innerHTML = positions.map((p, i) => `
+    <button class="pos-btn" onclick="showPositionDetail(${i})" id="posBtn${i}">
+      <span class="abbr">${p.abbr}</span>
+      <span class="name">${p.name}</span>
+      <span style="margin-left:auto;opacity:0.7">${buildMiniCourt(p.abbr, 28)}</span>
+    </button>
+  `).join('');
+}
+
+function showPositionDetail(i) {
+  document.querySelectorAll('.pos-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('posBtn' + i).classList.add('active');
+  const p = positions[i];
+  document.getElementById('positionDetail').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-abbr">${p.abbr}</div>
+      <div class="detail-title">
+        <h2>${p.name}</h2>
+        <div class="tagline">${p.tagline}</div>
+      </div>
+      <div class="detail-court" style="display:flex;flex-direction:column;align-items:center;gap:0.4rem">
+        ${buildMiniCourt(p.abbr, 90)}
+        <div style="font-size:0.6rem;opacity:0.45;letter-spacing:1px;text-transform:uppercase;text-align:center;line-height:1.5">
+          <span style="display:inline-block;width:8px;height:8px;background:rgba(168,216,234,0.55);border-radius:1px;margin-right:3px;vertical-align:middle"></span>Zone
+          <span style="display:inline-block;width:8px;height:8px;background:rgba(232,98,26,0.45);border-radius:50%;margin-left:6px;margin-right:3px;vertical-align:middle"></span>Circle
+        </div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <h4>📋 Responsibilities</h4>
+        <ul>${p.responsibilities.map(r => `<li>${r}</li>`).join('')}</ul>
+      </div>
+      <div class="detail-section">
+        <h4>⭐ Key Skills</h4>
+        <ul>${p.keySkills.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+}
+
+function buildMiniCourt(abbr, size) {
+  // Court dimensions: viewBox 80 x 130
+  // Top third: y=2..45  (attacking)  — [0]
+  // Mid third: y=45..85 (centre)     — [1]
+  // Bot third: y=85..128 (defensive) — [2]
+  // Goal circle top: semicircle at top (r=18, cx=40, cy=45, top half)
+  // Goal circle bot: semicircle at bottom (r=18, cx=40, cy=85, bottom half)
+  // Centre circle: r=9 at cy=65
+
+  // zone flags: [top-third, mid-third, bot-third, top-circle, bot-circle]
+  const zoneMap = {
+    GS: [1,0,0, 1,0],   // attacking third + top circle (can score)
+    GA: [1,1,0, 1,0],   // centre + attacking third + top circle
+    WA: [1,1,0, 0,0],   // centre + attacking third, NO circle
+    C:  [1,1,1, 0,0],   // all three thirds, NO circles
+    WD: [0,1,1, 0,0],   // centre + defensive third, NO circle
+    GD: [0,1,1, 0,1],   // centre + defensive third + bot circle
+    GK: [0,0,1, 0,1],   // defensive third + bot circle
+  };
+  const z = zoneMap[abbr] || [0,0,0,0,0];
+  const hi = 'rgba(168,216,234,0.55)';
+  const circ = 'rgba(232,98,26,0.45)';
+  const dim = 'rgba(168,216,234,0.05)';
+  const line = '#a8d8ea';
+  const lineW = '1';
+  const w = size || 72;
+
+  // Build filled regions as clipped rects + semicircles
+  return `
+  <svg viewBox="0 0 80 130" xmlns="http://www.w3.org/2000/svg" style="width:${w}px;display:block">
+    <defs>
+      <clipPath id="cp-court-${abbr}">
+        <rect x="3" y="2" width="74" height="126" rx="2"/>
+      </clipPath>
+      <!-- top circle clip: only the bottom half of ellipse (opens DOWN into court) -->
+      <clipPath id="cp-topcirc-${abbr}">
+        <rect x="3" y="2" width="74" height="126"/>
+      </clipPath>
+      <!-- bot circle clip: only the top half of ellipse (opens UP into court) -->
+      <clipPath id="cp-botcirc-${abbr}">
+        <rect x="3" y="2" width="74" height="126"/>
+      </clipPath>
+    </defs>
+
+    <!-- Court background -->
+    <rect x="3" y="2" width="74" height="126" rx="2" fill="${dim}" stroke="${line}" stroke-width="1.5"/>
+
+    <!-- Top third fill -->
+    <rect x="3" y="2" width="74" height="43" fill="${z[0]?hi:dim}" clip-path="url(#cp-court-${abbr})"/>
+    <!-- Mid third fill -->
+    <rect x="3" y="45" width="74" height="40" fill="${z[1]?hi:dim}" clip-path="url(#cp-court-${abbr})"/>
+    <!-- Bot third fill -->
+    <rect x="3" y="85" width="74" height="43" fill="${z[2]?hi:dim}" clip-path="url(#cp-court-${abbr})"/>
+
+    <!-- Top goal circle: ellipse centred ON the top goal line (y=2), bulges DOWN into court -->
+    <ellipse cx="40" cy="2" rx="22" ry="20"
+      fill="${z[3]?circ:'rgba(232,98,26,0.08)'}"
+      stroke="${line}" stroke-width="1"
+      clip-path="url(#cp-topcirc-${abbr})"/>
+
+    <!-- Bot goal circle: ellipse centred ON the bottom goal line (y=128), bulges UP into court -->
+    <ellipse cx="40" cy="128" rx="22" ry="20"
+      fill="${z[4]?circ:'rgba(232,98,26,0.08)'}"
+      stroke="${line}" stroke-width="1"
+      clip-path="url(#cp-botcirc-${abbr})"/>
+
+    <!-- Third lines -->
+    <line x1="3" y1="45" x2="77" y2="45" stroke="${line}" stroke-width="${lineW}"/>
+    <line x1="3" y1="85" x2="77" y2="85" stroke="${line}" stroke-width="${lineW}"/>
+
+    <!-- Centre circle -->
+    <circle cx="40" cy="65" r="9" fill="none" stroke="${line}" stroke-width="${lineW}"/>
+
+    <!-- Centre dot -->
+    <circle cx="40" cy="65" r="1.5" fill="${line}" opacity="0.5"/>
+
+    <!-- Outer border on top -->
+    <rect x="3" y="2" width="74" height="126" rx="2" fill="none" stroke="${line}" stroke-width="1.5"/>
+
+    <!-- Position label -->
+    <text x="40" y="69" text-anchor="middle" font-family="Bebas Neue,cursive" font-size="8" fill="#e8621a" opacity="0.9">${abbr}</text>
+  </svg>`;
+}
+
+// ====== QUIZ ======
+function startQuiz() {
+  score = 0; streak = 0; quizIndex = 0;
+  document.getElementById('scoreBar').style.display = 'flex';
+  updateScoreDisplay();
+  quizQuestions = generateQuestions();
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+// Build 4 options always containing the correct answer, no duplicates
+function makeOptions(correct, pool) {
+  const others = shuffle(pool.filter(x => x !== correct));
+  return shuffle([correct, ...others.slice(0, 3)]);
+}
+
+function generateQuestions() {
+  const allAbbrs = positions.map(p => p.abbr);
+  const allNames = positions.map(p => `${p.abbr} – ${p.name}`);
+
+  const bank = [
+    // Name → Abbreviation
+    ...positions.map(p => ({
+      type: 'abbr',
+      text: `What is the abbreviation for "${p.name}"?`,
+      answer: p.abbr,
+      options: makeOptions(p.abbr, allAbbrs),
+      fact: `${p.abbr} stands for ${p.name}.`
+    })),
+    // Abbreviation → Full name
+    ...positions.map(p => ({
+      type: 'abbr',
+      text: `What does "${p.abbr}" stand for?`,
+      answer: `${p.abbr} – ${p.name}`,
+      options: makeOptions(`${p.abbr} – ${p.name}`, allNames),
+      fact: `${p.abbr} is short for ${p.name}.`
+    })),
+    // Role knowledge — fixed options, answer always in the list
+    {
+      type: 'role',
+      text: 'Which two positions are ALLOWED to shoot goals?',
+      answer: 'GS and GA',
+      options: shuffle(['GS and GA', 'C and WA', 'GD and GK', 'WA and WD']),
+      fact: 'Only the Goal Shooter (GS) and Goal Attack (GA) may shoot.'
+    },
+    {
+      type: 'role',
+      text: 'Which position covers the MOST ground on court?',
+      answer: 'Centre (C)',
+      options: shuffle(['Centre (C)', 'Goal Shooter (GS)', 'Goal Keeper (GK)', 'Wing Defence (WD)']),
+      fact: 'The Centre can play in all three thirds (excluding both goal circles).'
+    },
+    {
+      type: 'role',
+      text: 'Which player directly marks and defends the Goal Shooter?',
+      answer: 'Goal Keeper (GK)',
+      options: shuffle(['Goal Keeper (GK)', 'Goal Defence (GD)', 'Wing Defence (WD)', 'Centre (C)']),
+      fact: 'The Goal Keeper (GK) is the last line of defence against the Goal Shooter.'
+    },
+    {
+      type: 'role',
+      text: 'Which position can play in the centre third AND enter the goal circle to score?',
+      answer: 'Goal Attack (GA)',
+      options: shuffle(['Goal Attack (GA)', 'Wing Attack (WA)', 'Goal Defence (GD)', 'Centre (C)']),
+      fact: 'The GA links midfield play and can also shoot from inside the goal circle.'
+    },
+    {
+      type: 'role',
+      text: 'Who takes and receives EVERY centre pass to restart play?',
+      answer: 'Centre (C)',
+      options: shuffle(['Centre (C)', 'Wing Attack (WA)', 'Goal Attack (GA)', 'Goal Defence (GD)']),
+      fact: 'The Centre starts in the centre circle and takes every centre pass.'
+    },
+    {
+      type: 'role',
+      text: 'Which two positions are ONLY allowed in the defensive third?',
+      answer: 'GK and GD',
+      options: shuffle(['GK and GD', 'WD and GD', 'C and WD', 'GS and GA']),
+      fact: 'GK is restricted to the defensive third, and GD can also enter the centre third.'
+    },
+    {
+      type: 'role',
+      text: 'Which position feeds the ball into the goal circle but CANNOT shoot?',
+      answer: 'Wing Attack (WA)',
+      options: shuffle(['Wing Attack (WA)', 'Goal Attack (GA)', 'Centre (C)', 'Wing Defence (WD)']),
+      fact: 'The WA delivers the ball into the attacking third but cannot enter the goal circle.'
+    },
+    {
+      type: 'role',
+      text: 'Which defensive position can enter the centre third but NOT the goal circle?',
+      answer: 'Wing Defence (WD)',
+      options: shuffle(['Wing Defence (WD)', 'Goal Keeper (GK)', 'Goal Defence (GD)', 'Centre (C)']),
+      fact: 'WD operates in the centre and defensive thirds, but cannot enter either goal circle.'
+    },
+    {
+      type: 'role',
+      text: 'Which position mirrors Wing Attack and tries to intercept their passes?',
+      answer: 'Wing Defence (WD)',
+      options: shuffle(['Wing Defence (WD)', 'Goal Defence (GD)', 'Centre (C)', 'Goal Keeper (GK)']),
+      fact: 'The WD shadows the WA, pressuring passes and trying to win the ball in the centre third.'
+    },
+    {
+      type: 'role',
+      text: 'How many thirds of the court can the Centre (C) play in?',
+      answer: 'All three thirds',
+      options: shuffle(['All three thirds', 'Two thirds only', 'One third only', 'The full court including circles']),
+      fact: 'C can move through all three thirds but cannot enter either goal circle.'
+    },
+    {
+      type: 'role',
+      text: 'Which position is allowed in the attacking third but NOT the goal circle?',
+      answer: 'Wing Attack (WA)',
+      options: shuffle(['Wing Attack (WA)', 'Goal Attack (GA)', 'Centre (C)', 'Goal Shooter (GS)']),
+      fact: 'WA can enter the attacking third but is excluded from the goal circle.'
+    },
+  ];
+
+  return shuffle(bank).slice(0, 10);
+}
+
+function renderQuestion() {
+  const total = quizQuestions.length;
+  const prog = document.getElementById('quizProgress');
+  prog.innerHTML = Array.from({length: total}, (_, i) =>
+    `<div class="prog-dot ${i < quizIndex ? 'done' : i === quizIndex ? 'current' : ''}"></div>`
+  ).join('');
+
+  if (quizIndex >= total) { showResults(); return; }
+  const q = quizQuestions[quizIndex];
+
+  document.getElementById('quizTypeLabel').textContent = q.type === 'abbr' ? '🔤 Name & Abbreviation' : '📋 Role Knowledge';
+  document.getElementById('quizQuestion').textContent = q.text;
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('feedbackBox').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('courtDisplay').style.display = 'none';
+
+  // Store current question index on each button so selectOption can find the correct answer reliably
+  const letters = ['A','B','C','D'];
+  document.getElementById('optionsGrid').innerHTML = q.options.map((opt, i) => `
+    <button class="option-btn" data-value="${i}" onclick="selectOption(this, ${quizIndex})">
+      <span class="opt-letter">${letters[i]}</span>${opt}
+    </button>
+  `).join('');
+}
+
+function selectOption(btn, qIdx) {
+  const q = quizQuestions[qIdx];
+  const chosenIndex = parseInt(btn.dataset.value);
+  const chosen = q.options[chosenIndex];
+  const allBtns = document.querySelectorAll('.option-btn');
+
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedbackBox');
+  if (chosen === q.answer) {
+    btn.classList.add('correct');
+    score += 10 + (streak * 2);
+    streak++;
+    fb.className = 'feedback-box correct';
+    fb.textContent = `✅ Correct! ${q.fact || 'Well done!'}`;
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    // Highlight the correct answer button reliably by matching option value
+    allBtns.forEach(b => {
+      const idx = parseInt(b.dataset.value);
+      if (q.options[idx] === q.answer) b.classList.add('correct');
+    });
+    fb.className = 'feedback-box wrong';
+    fb.textContent = `❌ Not quite. The correct answer is: ${q.answer}. ${q.fact || ''}`;
+  }
+  updateScoreDisplay();
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+}
+
+function nextQuestion() { quizIndex++; renderQuestion(); }
+function updateScoreDisplay() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak + (streak >= 3 ? '🔥' : '');
+}
+
+// ====== RESULTS ======
+function showResults() {
+  const pct = Math.round((score / (quizQuestions.length * 12)) * 100);
+  let icon, msg;
+  if (pct >= 85) { icon = '🏆'; msg = 'Outstanding! You really know your netball positions!'; }
+  else if (pct >= 60) { icon = '🌟'; msg = 'Great effort! A little more study and you\'ll be a netball guru.'; }
+  else { icon = '📚'; msg = 'Keep studying! Review the Learn section and try again.'; }
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('scoreBar').style.display = 'none';
+  showScreen('resultsScreen');
+}
+
+// ====== MATCH IT ======
+function startMatch() {
+  selectedMatch = null;
+  showScreen('matchScreen');
+  buildMatchGame();
+}
+
+function buildMatchGame() {
+  const pairs = shuffle(positions.map(p => ({ abbr: p.abbr, name: p.name, desc: p.matchDesc })));
+  const leftItems = shuffle([...pairs]);
+  const rightItems = shuffle([...pairs]);
+
+  document.getElementById('matchLeft').innerHTML = leftItems.map(p => `
+    <div class="match-item" id="left-${p.abbr}" onclick="selectMatchItem('left','${p.abbr}')">
+      <strong>${p.abbr}</strong> — ${p.name}
+    </div>
+  `).join('');
+
+  document.getElementById('matchRight').innerHTML = rightItems.map(p => `
+    <div class="match-item" id="right-${p.abbr}" onclick="selectMatchItem('right','${p.abbr}')">
+      ${p.desc}
+    </div>
+  `).join('');
+
+  document.getElementById('matchStatus').textContent = 'Select a position, then its matching description.';
+  updateMatchProgress();
+}
+
+let matchState = { leftSel: null, matched: new Set(), attempts: 0 };
+
+function selectMatchItem(side, abbr) {
+  const el = document.getElementById(side + '-' + abbr);
+  if (matchState.matched.has(abbr) || el.classList.contains('matched')) return;
+
+  if (side === 'left') {
+    document.querySelectorAll('[id^="left-"]').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    matchState.leftSel = abbr;
+  } else {
+    if (!matchState.leftSel) {
+      document.getElementById('matchStatus').textContent = '👈 Pick a position on the left first!';
+      return;
+    }
+    matchState.attempts++;
+    if (matchState.leftSel === abbr) {
+      // Correct match
+      document.getElementById('left-' + abbr).classList.remove('selected');
+      document.getElementById('left-' + abbr).classList.add('matched');
+      el.classList.add('matched');
+      matchState.matched.add(abbr);
+      matchState.leftSel = null;
+      document.getElementById('matchStatus').textContent = `✅ Matched! ${matchState.matched.size}/7 done`;
+      if (matchState.matched.size === 7) {
+        const acc = Math.round(7 / matchState.attempts * 100);
+        document.getElementById('matchStatus').innerHTML = `🎉 All matched! Accuracy: ${acc}%. <button class="btn btn-outline" style="padding:0.3rem 0.8rem;font-size:0.75rem;margin-left:0.5rem" onclick="resetMatch()">Play Again</button>`;
+      }
+    } else {
+      el.classList.add('wrong-flash');
+      setTimeout(() => el.classList.remove('wrong-flash'), 400);
+      document.getElementById('left-' + matchState.leftSel).classList.remove('selected');
+      matchState.leftSel = null;
+      document.getElementById('matchStatus').textContent = '❌ Not a match! Try again.';
+    }
+  }
+}
+
+function updateMatchProgress() {
+  matchState = { leftSel: null, matched: new Set(), attempts: 0 };
+}
+
+function resetMatch() {
+  matchState = { leftSel: null, matched: new Set(), attempts: 0 };
+  buildMatchGame();
+}
+</script>
+</body>
+</html>
